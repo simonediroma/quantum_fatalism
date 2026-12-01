@@ -296,6 +296,16 @@ def build_page(cfg_path, check=False):
             Image.open(cover).resize((720, 720), Image.LANCZOS).save(out / "cover-720.jpg", quality=85)
         except ImportError:
             shutil.copy2(cover, out / "cover-720.jpg")
+    fav = ROOT / "assets" / "favicon"
+    if prefix == "" and fav.is_dir():         # favicon alla radice, condivise dalle due lingue
+        for f in fav.iterdir():
+            if f.suffix in (".ico", ".svg", ".png"):
+                shutil.copy2(f, out / f.name)
+        (out / "site.webmanifest").write_text(json.dumps({
+            "name": cfg["title"], "short_name": "Quantum Fatalism", "start_url": "/", "display": "browser",
+            "background_color": "#0e111c", "theme_color": "#0e111c",
+            "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
+                      {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False, indent=1), encoding="utf-8")
     if cfg.get("cname"):
         (out / "CNAME").write_text(cfg["cname"] + "\n", encoding="utf-8")
     if eps:
@@ -317,7 +327,7 @@ def build_page(cfg_path, check=False):
 <meta name="description" content="{e(cfg.get('tagline', ''))}">
 <meta property="og:title" content="{e(cfg['title'])}"><meta property="og:description" content="{e(cfg.get('tagline', ''))}">
 <meta property="og:image" content="{prefix}cover-720.jpg">{alt_link}{feed_link}
-<link rel="icon" href="{prefix}cover-720.jpg"><style>{CSS}</style></head>
+<link rel="icon" href="{prefix}favicon.ico" sizes="48x48"><link rel="icon" href="{prefix}favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{prefix}apple-touch-icon.png"><link rel="manifest" href="{prefix}site.webmanifest"><meta name="theme-color" content="#0e111c"><style>{CSS}</style></head>
 <body><main>
 {section_hero(cfg, prefix)}
 {section_book(cfg, files)}
