@@ -27,4 +27,6 @@ podcast_notice: {title: "The podcast", text: "The essay read aloud, one chapter 
 switch: {href: "it/", label: "Italiano"}
 cname: "quantumfatalism.com"
 analytics: {cloudflare_token: "e697014a2a654ba188ca092a48b41c47"}
+alternate_name: "Quantum Fatalism"
+url: "https://quantumfatalism.com/"
 output: docs

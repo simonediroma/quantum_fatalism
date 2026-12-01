@@ -18,6 +18,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+from datetime import date
+from urllib.parse import urljoin
+
 import yaml
 
 ROOT = Path(__file__).resolve().parent
@@ -190,6 +193,62 @@ def section_graph(cfg, all_cards, L, lang):
 <script type="application/json" id="gdata">{data}</script></section>"""
 
 
+# ─── Ricerca (Google, Search Console) ────────────────────────────────────────
+
+def seo_head(cfg, lang, url, alt_lang, alt_url, root_url, eps):
+    """Canonical, hreflang, Open Graph e dati strutturati (WebSite, Book, PodcastSeries)."""
+    if not url:
+        return ""
+    title, tagline, author = cfg["title"], cfg.get("tagline", ""), cfg.get("author", "")
+    image = urljoin(root_url, "cover.jpg")
+    links = [f'<link rel="canonical" href="{e(url)}">',
+             f'<link rel="alternate" hreflang="{lang}" href="{e(url)}">']
+    if alt_url:
+        links.append(f'<link rel="alternate" hreflang="{alt_lang}" href="{e(alt_url)}">')
+    links.append(f'<link rel="alternate" hreflang="x-default" href="{e(root_url)}">')
+    og = {"og:type": "website", "og:url": url, "og:title": title, "og:description": tagline, "og:image": image,
+          "og:image:width": "3000", "og:image:height": "3000", "og:locale": "it_IT" if lang == "it" else "en_US",
+          "og:site_name": title}
+    metas = [f'<meta property="{k}" content="{e(v)}">' for k, v in og.items()]
+    metas += ['<meta name="twitter:card" content="summary_large_image">', f'<meta name="author" content="{e(author)}">']
+    person = {"@type": "Person", "name": author}
+    graph = [
+        {"@type": "WebSite", "@id": url + "#website", "url": url, "name": title, "alternateName": cfg.get("alternate_name", ""),
+         "inLanguage": lang, "description": tagline, "publisher": person},
+        {"@type": "Book", "@id": url + "#book", "name": title, "alternativeHeadline": cfg.get("subtitle", ""),
+         "author": person, "inLanguage": lang, "genre": cfg.get("kicker", ""), "image": image, "url": url,
+         "description": " ".join(cfg.get("book", {}).get("paragraphs", [])[:1]),
+         "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/", "isAccessibleForFree": True,
+         "workExample": [{"@type": "Book", "bookFormat": "https://schema.org/EBook", "encodingFormat": fmt, "url": urljoin(url, "download/" + Path(d["file"]).name)}
+                         for d in cfg.get("book", {}).get("downloads", [])
+                         for fmt in ["application/pdf" if d["file"].endswith(".pdf") else "application/epub+zip"]]},
+    ]
+    if eps:
+        graph.append({"@type": "PodcastSeries", "@id": url + "#podcast", "name": title, "url": url + "#podcast",
+                      "webFeed": urljoin(url, "feed.xml"), "inLanguage": lang, "author": person, "image": image,
+                      "description": (cfg.get("podcast") or {}).get("text", "")})
+    for g in graph:
+        if not g.get("alternateName"):
+            g.pop("alternateName", None)
+    ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
+    return "\n" + "".join(links) + "\n" + "".join(metas) + f'\n<script type="application/ld+json">{ld}</script>'
+
+
+def write_seo_files(pages):
+    """robots.txt e sitemap.xml alla radice del sito, con le versioni linguistiche collegate."""
+    root = next((p for p in pages if p["prefix"] == ""), None)
+    if not root or not root["url"]:
+        return
+    today = date.today().isoformat()
+    alts = "".join(f'<xhtml:link rel="alternate" hreflang="{p["lang"]}" href="{e(p["url"])}"/>' for p in pages)
+    alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{e(root["url"])}"/>'
+    urls = "".join(f"<url><loc>{e(p['url'])}</loc><lastmod>{today}</lastmod>{alts}</url>" for p in pages)
+    (root["out"] / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        f'xmlns:xhtml="http://www.w3.org/1999/xhtml">{urls}</urlset>\n', encoding="utf-8")
+    (root["out"] / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {urljoin(root['url'], 'sitemap.xml')}\n", encoding="utf-8")
+
+
 CSS = """
 :root{--bg:#0e111c;--fg:#efece2;--mut:#a8b0c4;--acc:#e8a84c;--line:#3c4a6e;--card:#151a29}
 @media (prefers-color-scheme:light){:root{--bg:#f7f5ef;--fg:#1b1d24;--mut:#575d6e;--acc:#a8650a;--line:#c5cadb;--card:#ffffff}}
@@ -314,8 +373,13 @@ def build_page(cfg_path, check=False):
             shutil.copy2(x["mp3"], out / "episodes" / x["mp3"].name)
         if (ROOT / "podcast" / "feed.xml").exists():
             shutil.copy2(ROOT / "podcast" / "feed.xml", out / "feed.xml")
+    url = cfg.get("url", "")
     alt = cfg.get("switch")
-    alt_link = f'<link rel="alternate" hreflang="{"it" if alt and alt["label"] == "Italiano" else "en"}" href="{e(alt["href"])}">' if alt else ""
+    alt_lang = "it" if alt and alt["label"] == "Italiano" else "en"
+    alt_url = urljoin(url, alt["href"]) if alt and url else (alt["href"] if alt else "")
+    root_url = url if lang == "en" else alt_url
+    seo = seo_head(cfg, lang, url, alt_lang, alt_url, root_url, eps)
+    alt_link = ""
     feed_link = '<link rel="alternate" type="application/rss+xml" href="feed.xml">' if eps else ""
     graph_html = section_graph(cfg, all_cards, L, lang)
     token = (cfg.get("analytics") or {}).get("cloudflare_token")
@@ -326,8 +390,8 @@ def build_page(cfg_path, check=False):
 <title>{e(cfg['title'])} — {e(cfg.get('author', ''))}</title>
 <meta name="description" content="{e(cfg.get('tagline', ''))}">
 <meta property="og:title" content="{e(cfg['title'])}"><meta property="og:description" content="{e(cfg.get('tagline', ''))}">
-<meta property="og:image" content="{prefix}cover-720.jpg">{alt_link}{feed_link}
-<link rel="icon" href="{prefix}favicon.ico" sizes="48x48"><link rel="icon" href="{prefix}favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{prefix}apple-touch-icon.png"><link rel="manifest" href="{prefix}site.webmanifest"><meta name="theme-color" content="#0e111c"><style>{CSS}</style></head>
+{seo}{feed_link}
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#0e111c"><style>{CSS}</style></head>
 <body><main>
 {section_hero(cfg, prefix)}
 {section_book(cfg, files)}
@@ -338,9 +402,11 @@ def build_page(cfg_path, check=False):
 </main>{f'<script>{JS}</script>' if graph_html else ''}{analytics}</body></html>
 """
     (out / "index.html").write_text(page, encoding="utf-8")
+    info = {"lang": lang, "url": url, "prefix": prefix, "out": out}
     size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
     print(f"OK: {(out / 'index.html').relative_to(ROOT)} ({len(page) // 1024} KB) · {len(eps)} puntate · "
           f"{len(all_cards)} schede · cartella {size // (1024 * 1024)} MB")
+    return info
 
 
 if __name__ == "__main__":
@@ -348,7 +414,7 @@ if __name__ == "__main__":
     configs = sorted(ROOT.glob("site*.yaml"), key=lambda p: (p.name != "site.yaml", p.name))
     if not configs:
         sys.exit("Nessun site.yaml.")
-    for c in configs:
-        build_page(c, check)
+    pages = [build_page(c, check) for c in configs]
     if not check:
+        write_seo_files([p for p in pages if p])
         print("Sito ricostruito: commit e push di docs/ per pubblicarlo.")
