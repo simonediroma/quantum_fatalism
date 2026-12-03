@@ -4,7 +4,7 @@
   python3 export_epub.py .            italiano: saggio.md → manuscript/l-universo-a-minima-energia.epub
   python3 export_epub.py . --lang en  inglese:  essay.md → manuscript/the-universe-at-minimum-energy.epub
 
-Copertina (podcast/cover/cover.jpg), frontespizio, indice, un file XHTML per capitolo.
+Copertina (podcast/cover/cover.jpg, cover-en.jpg per l'inglese), frontespizio, indice, un file XHTML per capitolo.
 Usa il parser di export_pdf.py.
 """
 import sys
@@ -57,7 +57,7 @@ def export_epub(project_dir, lang="it"):
     book.add_author(author)
     book.add_metadata("DC", "description", book_md["subtitle"])
     book.add_metadata("DC", "rights", f"© {author} · {config.get('license', '')}")
-    cover = project_dir / "podcast" / "cover" / "cover.jpg"
+    cover = project_dir / "podcast" / "cover" / ("cover-en.jpg" if lang == "en" else "cover.jpg")
     if cover.exists():
         book.set_cover("cover.jpg", cover.read_bytes())
     css = epub.EpubItem(uid="css", file_name="style.css", media_type="text/css", content=CSS)

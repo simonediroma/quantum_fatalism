@@ -28,5 +28,6 @@ switch: {href: "it/", label: "Italiano"}
 cname: "quantumfatalism.com"
 analytics: {cloudflare_token: "e697014a2a654ba188ca092a48b41c47"}
 alternate_name: "Quantum Fatalism"
+cover: "podcast/cover/cover-en.jpg"
 url: "https://quantumfatalism.com/"
 output: docs

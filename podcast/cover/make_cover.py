@@ -1,4 +1,4 @@
-"""Copertina del podcast (3000×3000): una griglia curvata da un pozzo di potenziale,
+"""Copertine (3000×3000), in italiano (podcast) e in inglese (homepage): una griglia curvata da un pozzo di potenziale,
 la geodetica che la attraversa, titolo e autore. Solo Pillow e font di sistema."""
 import math
 from pathlib import Path
@@ -17,7 +17,19 @@ def warp(x, y, cx, cy, depth, r):
     k = depth * math.exp(-(d / r) ** 2)   # spinta verso il centro del pozzo
     return x - dx * k, y - dy * k
 
-def main(out):
+TEXTS = {
+    "it": ("L'universo", "a minima energia", "Teoria e metafisica del fatalismo quantico", "PODCAST"),
+    "en": ("The Universe", "at Minimum Energy", "Theory and Metaphysics of Quantum Fatalism", "ESSAY"),
+}
+
+def fit(text, path, size, width):
+    font = ImageFont.truetype(path, size)
+    while font.getlength(text) > width and size > 40:
+        size -= 4
+        font = ImageFont.truetype(path, size)
+    return font
+
+def main(out, lang="it"):
     S = W * SS
     img = Image.new("RGB", (S, S), BG)
     d = ImageDraw.Draw(img)
@@ -54,13 +66,16 @@ def main(out):
     d = ImageDraw.Draw(img)
     m = 190
     top = W * 0.60
-    d.text((m, top), "L'universo", font=ImageFont.truetype(SERIF, 300), fill=TEXT)
-    d.text((m, top + 310), "a minima energia", font=ImageFont.truetype(SERIF, 300), fill=TEXT)
-    d.text((m, top + 690), "Teoria e metafisica del fatalismo quantico", font=ImageFont.truetype(SERIF_I, 112), fill=SUB)
+    line1, line2, sub, label = TEXTS[lang]
+    big = fit(max(line1, line2, key=len), SERIF, 300, W - 2 * m)
+    d.text((m, top), line1, font=big, fill=TEXT)
+    d.text((m, top + 310), line2, font=big, fill=TEXT)
+    d.text((m, top + 690), sub, font=fit(sub, SERIF_I, 112, W - 2 * m), fill=SUB)
     d.text((m, W - m - 90), "SIMONE RAZZANO", font=ImageFont.truetype(SANS, 92), fill=LINE)
-    d.text((W - m, W - m - 90), "PODCAST", font=ImageFont.truetype(SANS, 92), fill=SUB, anchor="ra")
+    d.text((W - m, W - m - 90), label, font=ImageFont.truetype(SANS, 92), fill=SUB, anchor="ra")
     img.save(out, "JPEG", quality=90, optimize=True)
     print(out, f"{Path(out).stat().st_size // 1024} KB")
 
 if __name__ == "__main__":
-    main(Path(__file__).with_name("cover.jpg"))
+    main(Path(__file__).with_name("cover.jpg"), "it")       # podcast e pagina italiana
+    main(Path(__file__).with_name("cover-en.jpg"), "en")    # homepage inglese ed EPUB inglese
