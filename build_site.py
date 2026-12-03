@@ -88,11 +88,14 @@ def episodes():
 
 # ─── Sezioni ─────────────────────────────────────────────────────────────────
 
+def cover_stem(cfg):
+    return Path(cfg.get("cover", "podcast/cover/cover.jpg")).stem
+
 def section_hero(cfg, prefix):
     sw = cfg.get("switch")
     switch = f'<a class="switch" href="{e(sw["href"])}" hreflang="{"it" if sw["label"] == "Italiano" else "en"}">{e(sw["label"])}</a>' if sw else ""
     return f"""<header class="hero">{switch}
-  <img class="cover" src="{prefix}cover-720.jpg" width="360" height="360" alt="{e(LABELS[cfg['lang']]['cover'])}: {e(cfg['title'])}">
+  <img class="cover" src="{prefix}{cover_stem(cfg)}-720.jpg" width="360" height="360" alt="{e(LABELS[cfg['lang']]['cover'])}: {e(cfg['title'])}">
   <div><p class="kicker">{e(cfg.get('kicker', ''))}</p><h1>{e(cfg['title'])}</h1>
   <p class="subtitle">{e(cfg.get('subtitle', ''))}</p><p class="tagline">{e(cfg.get('tagline', ''))}</p>
   <p class="author">{e(cfg.get('author', ''))}</p></div></header>"""
@@ -200,7 +203,7 @@ def seo_head(cfg, lang, url, alt_lang, alt_url, root_url, eps):
     if not url:
         return ""
     title, tagline, author = cfg["title"], cfg.get("tagline", ""), cfg.get("author", "")
-    image = urljoin(root_url, "cover.jpg")
+    image = urljoin(root_url, cover_stem(cfg) + ".jpg")
     links = [f'<link rel="canonical" href="{e(url)}">',
              f'<link rel="alternate" hreflang="{lang}" href="{e(url)}">']
     if alt_url:
@@ -331,9 +334,9 @@ def build_page(cfg_path, check=False):
         if not src.exists():
             problems.append(f"download mancante: {d['file']}")
         files[d["file"]] = f"download/{src.name}"
-    cover = ROOT / "podcast" / "cover" / "cover.jpg"
+    cover = ROOT / cfg.get("cover", "podcast/cover/cover.jpg")
     if not cover.exists():
-        warns.append("copertina mancante: podcast/cover/cover.jpg")
+        warns.append(f"copertina mancante: {cover.relative_to(ROOT)}")
     eps = episodes() if cfg.get("podcast") else []
     if cfg.get("podcast") and not (ROOT / "podcast" / "feed.xml").exists():
         warns.append("podcast/feed.xml mancante: lancia `python3 export_podcast.py feed`")
@@ -348,13 +351,14 @@ def build_page(cfg_path, check=False):
     for d in cfg.get("book", {}).get("downloads", []):
         (out / "download").mkdir(exist_ok=True)
         shutil.copy2(ROOT / d["file"], out / files[d["file"]])
-    if prefix == "" and cover.exists():
-        shutil.copy2(cover, out / "cover.jpg")
+    if cover.exists():                        # copertine alla radice: cover.jpg resta quella del feed del podcast
+        site_root = (out / prefix).resolve()
+        shutil.copy2(cover, site_root / cover.name)
         try:
             from PIL import Image
-            Image.open(cover).resize((720, 720), Image.LANCZOS).save(out / "cover-720.jpg", quality=85)
+            Image.open(cover).resize((720, 720), Image.LANCZOS).save(site_root / f"{cover.stem}-720.jpg", quality=85)
         except ImportError:
-            shutil.copy2(cover, out / "cover-720.jpg")
+            shutil.copy2(cover, site_root / f"{cover.stem}-720.jpg")
     fav = ROOT / "assets" / "favicon"
     if prefix == "" and fav.is_dir():         # favicon alla radice, condivise dalle due lingue
         for f in fav.iterdir():
