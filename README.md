@@ -1,5 +1,7 @@
 # Quantum Fatalism — The Universe at Minimum Energy
 
+[![Written with Ghost Writer](https://claudeghostwriter.com/badge/written-with-ghost-writer.svg)](https://claudeghostwriter.com/)
+
 > *A philosophical essay on the hypothesis that human destiny follows the principle of minimum energy. Built on thermodynamics, Riemannian geometry, and Friston's Free Energy Principle. Written in explicit collaboration between Simone Razzano and Claude (Anthropic). Available in Italian and English.*
 
 ---
