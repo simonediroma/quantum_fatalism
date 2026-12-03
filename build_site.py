@@ -88,6 +88,13 @@ def episodes():
 
 # ─── Sezioni ─────────────────────────────────────────────────────────────────
 
+def full_title(cfg):
+    """Titolo e sottotitolo per esteso: «Titolo: Sottotitolo»."""
+    sub = cfg.get("subtitle", "")
+    if sub and cfg.get("lang") == "it":       # in italiano dopo i due punti va la minuscola
+        sub = sub[0].lower() + sub[1:]
+    return f"{cfg['title']}: {sub}" if sub else cfg["title"]
+
 def cover_stem(cfg):
     return Path(cfg.get("cover", "podcast/cover/cover.jpg")).stem
 
@@ -209,7 +216,7 @@ def seo_head(cfg, lang, url, alt_lang, alt_url, root_url, eps):
     if alt_url:
         links.append(f'<link rel="alternate" hreflang="{alt_lang}" href="{e(alt_url)}">')
     links.append(f'<link rel="alternate" hreflang="x-default" href="{e(root_url)}">')
-    og = {"og:type": "website", "og:url": url, "og:title": title, "og:description": tagline, "og:image": image,
+    og = {"og:type": "website", "og:url": url, "og:title": full_title(cfg), "og:description": tagline, "og:image": image,
           "og:image:width": "3000", "og:image:height": "3000", "og:locale": "it_IT" if lang == "it" else "en_US",
           "og:site_name": title}
     metas = [f'<meta property="{k}" content="{e(v)}">' for k, v in og.items()]
@@ -391,9 +398,9 @@ def build_page(cfg_path, check=False):
                  f"data-cf-beacon='{{\"token\": \"{e(token)}\"}}'></script><!-- End Cloudflare Web Analytics -->") if token else ""
     page = f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(cfg['title'])} — {e(cfg.get('author', ''))}</title>
+<title>{e(full_title(cfg))} — {e(cfg.get('author', ''))}</title>
 <meta name="description" content="{e(cfg.get('tagline', ''))}">
-<meta property="og:title" content="{e(cfg['title'])}"><meta property="og:description" content="{e(cfg.get('tagline', ''))}">
+<meta property="og:description" content="{e(cfg.get('tagline', ''))}">
 {seo}{feed_link}
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#0e111c"><style>{CSS}</style></head>
 <body><main>
