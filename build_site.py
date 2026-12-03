@@ -253,6 +253,8 @@ def write_seo_files(pages):
     alts = "".join(f'<xhtml:link rel="alternate" hreflang="{p["lang"]}" href="{e(p["url"])}"/>' for p in pages)
     alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{e(root["url"])}"/>'
     urls = "".join(f"<url><loc>{e(p['url'])}</loc><lastmod>{today}</lastmod>{alts}</url>" for p in pages)
+    # download (PDF, EPUB) ed episodi del podcast: una voce per file, senza alternative linguistiche
+    urls += "".join(f"<url><loc>{e(f)}</loc><lastmod>{today}</lastmod></url>" for p in pages for f in p.get("files", []))
     (root["out"] / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
         f'xmlns:xhtml="http://www.w3.org/1999/xhtml">{urls}</urlset>\n', encoding="utf-8")
@@ -413,7 +415,8 @@ def build_page(cfg_path, check=False):
 </main>{f'<script>{JS}</script>' if graph_html else ''}{analytics}</body></html>
 """
     (out / "index.html").write_text(page, encoding="utf-8")
-    info = {"lang": lang, "url": url, "prefix": prefix, "out": out}
+    extra = [urljoin(url, rel) for rel in files.values()] + [urljoin(url, f"episodes/{x['mp3'].name}") for x in eps]
+    info = {"lang": lang, "url": url, "prefix": prefix, "out": out, "files": extra if url else []}
     size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
     print(f"OK: {(out / 'index.html').relative_to(ROOT)} ({len(page) // 1024} KB) · {len(eps)} puntate · "
           f"{len(all_cards)} schede · cartella {size // (1024 * 1024)} MB")
