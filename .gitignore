@@ -2,3 +2,8 @@
 podcast/voices/
 __pycache__/
 podcast/*.zip
+
+# KDP Ready Pack (export-kdp): job e token locali, file temporanei
+kdp/.job.json
+kdp/.build/
+kdp/pack-previous/

@@ -64,5 +64,29 @@
     "it_path": "/it/",
     "domain_it": "fatalismoquantico.it",
     "domain_it_redirect": "https://quantumfatalism.com/it/"
+  },
+  "kdp": {
+    "formats": [
+      "ebook",
+      "paperback"
+    ],
+    "trim": "5.5x8.5",
+    "paper": "white",
+    "bleed": false,
+    "finish": "matte",
+    "font": "EB Garamond",
+    "font_size": 11,
+    "leading": 15,
+    "running_heads": true,
+    "print_toc": true,
+    "dedication": "",
+    "isbn": null,
+    "isbn_source": "kdp",
+    "year": 2026,
+    "edition": null,
+    "author_line": "Simone Razzano",
+    "author_bio": "",
+    "back_text": "",
+    "cover_bg": null
   }
 }
