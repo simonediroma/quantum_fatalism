@@ -1,0 +1,101 @@
+{
+  "ebook_built_from_manuscript": true,
+  "ebook": {
+    "images_optimized": 1,
+    "bytes_saved": 133068,
+    "size_before": 381992,
+    "size_after": 254614,
+    "delivery_fee_usd_before": 0.05,
+    "delivery_fee_usd_after": 0.04
+  },
+  "interior": {
+    "pages": 48,
+    "gutter_in": 0.375,
+    "font": "EB Garamond",
+    "font_note": "",
+    "chapter_pages": [
+      7,
+      11,
+      15,
+      21,
+      27,
+      33,
+      37,
+      39,
+      43,
+      45
+    ],
+    "blank_pages": [
+      2,
+      6,
+      10,
+      20,
+      26,
+      32,
+      36,
+      42
+    ],
+    "words": 8386
+  },
+  "print": {
+    "trim": "5.5x8.5",
+    "paper": "white",
+    "pages": 48,
+    "spine_in": 0.1081,
+    "width_in": 11.3581,
+    "height_in": 8.75,
+    "width_px_300dpi": 3407,
+    "height_px_300dpi": 2625,
+    "spine_text_allowed": false,
+    "bleed": false
+  },
+  "cover": {
+    "dpi_front": 427,
+    "background": "#111320"
+  },
+  "ok": true,
+  "preflight": [
+    {
+      "area": "eBook cover",
+      "level": "ok",
+      "message": "eBook cover 1600×2560 RGB",
+      "fix": ""
+    },
+    {
+      "area": "eBook",
+      "level": "ok",
+      "message": "EPUB structure, table of contents and text OK",
+      "fix": ""
+    },
+    {
+      "area": "Interior",
+      "level": "ok",
+      "message": "All 48 pages 5.5×8.5 in",
+      "fix": ""
+    },
+    {
+      "area": "Interior",
+      "level": "ok",
+      "message": "All fonts embedded",
+      "fix": ""
+    },
+    {
+      "area": "Interior",
+      "level": "ok",
+      "message": "Margins OK",
+      "fix": ""
+    },
+    {
+      "area": "Cover",
+      "level": "ok",
+      "message": "Cover 11.3581×8.75 in, spine 0.1081 in",
+      "fix": ""
+    },
+    {
+      "area": "Cover",
+      "level": "ok",
+      "message": "Cover fonts embedded",
+      "fix": ""
+    }
+  ]
+}

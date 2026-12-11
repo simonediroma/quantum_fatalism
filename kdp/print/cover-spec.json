@@ -1,0 +1,11 @@
+{
+  "trim": "5.5x8.5",
+  "paper": "white",
+  "pages": 48,
+  "spine_in": 0.1081,
+  "width_in": 11.3581,
+  "height_in": 8.75,
+  "width_px_300dpi": 3407,
+  "height_px_300dpi": 2625,
+  "spine_text_allowed": false
+}
