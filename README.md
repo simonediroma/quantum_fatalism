@@ -46,6 +46,7 @@ The full account of that process is in [`ships_log.md`](ships_log.md). The metho
 | `skills/ask_before_writing.md` | Ask the right questions before writing anything |
 | `skills/demolish.md` | Adaptive hostile critical analysis of any text |
 | `skills/integrate.md` | Translate demolition responses into precise text modifications |
+| `mcp/` | MCP server (Skills Extension, SEP-2640) that teaches the theory to an LLM and how to apply it to its own choices |
 
 ---
 
